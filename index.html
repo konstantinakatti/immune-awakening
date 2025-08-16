@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Immune Awakening</title>
+<style>
+  :root{--bg:#0f1220;--panel:#181c2f;--muted:#9aa3c7;--accent:#6ae3ff;--accent2:#b49bff;--danger:#ff6b6b;--ok:#58d68d;}
+  *{box-sizing:border-box} body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;background:linear-gradient(180deg,#0f1220,#0b0e1a);color:#e9ecff}
+  header{padding:14px 16px;border-bottom:1px solid #22263e;display:flex;align-items:center;gap:10px;justify-content:space-between}
+  header h1{margin:0;font-size:18px}
+  .tag{font-size:12px;color:#c7ccff;background:#252a44;padding:4px 8px;border-radius:999px;border:1px solid #353a5c}
+  .container{display:grid;grid-template-columns:320px 1fr 360px;gap:14px;padding:14px}
+  .card{background:var(--panel);border:1px solid #232746;border-radius:12px;overflow:hidden}
+  .card h2{font-size:14px;margin:0;padding:10px 12px;border-bottom:1px solid #232746;color:#cfd5ff;display:flex;align-items:center;justify-content:space-between}
+  .section{padding:12px}
+  .teams{display:grid;grid-template-columns:1fr;gap:10px}
+  .team{border:1px dashed #2a2f53;border-radius:10px;padding:10px}
+  .team h3{margin:0 0 8px 0;font-size:13px;color:#c9d2ff}
+  .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .char{background:#1b2040;border:1px solid #2a2f53;border-radius:10px;padding:8px}
+  .char .row-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .char .name{font-weight:600;font-size:13px}
+  .hpbar{height:10px;background:#2a2f53;border-radius:6px;overflow:hidden;margin:6px 0;border:1px solid #3a3f63}
+  .hpbar>div{height:100%;background:linear-gradient(90deg,var(--ok),#7bedc7)}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .mini{font-size:11px;color:#aab2d7}
+  .badge{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid #3a3f63;background:#21264b;color:#dbe0ff}
+  .badge.danger{background:#3b1e2a;border-color:#5a2033;color:#ffc3d1}
+  .badge.mark{background:#3a2a1e;border-color:#6a4a2e;color:#ffd8a8}
+  .badge.frozen{background:#1e3147;border-color:#2c4c6a;color:#cde8ff}
+  .badge.cyst{background:#2d2a47;border-color:#4a4680;color:#e2d7ff}
+  button{cursor:pointer;border:1px solid #2f345a;background:#1a1e3b;color:#e7ebff;border-radius:8px;padding:9px 12px;font-size:13px}
+  button:hover{background:#202654}
+  .primary{border-color:#3a6ddb}
+  .dangerBtn{border-color:#933d43}
+  input,select{background:#121530;border:1px solid #2a2f53;color:#e9ecff;border-radius:8px;padding:8px}
+  .controls .row{margin-bottom:8px}
+  .log{height:360px;overflow:auto;font-size:13px;line-height:1.4;padding-bottom:8px}
+  .log .entry{padding:6px 10px;border-bottom:1px dashed #2a2f53;color:#cbd3ff}
+  .muted{color:#9aa3c7}
+  .pill{padding:5px 8px;border-radius:999px;border:1px solid #35406f;background:#21284a;font-size:12px;color:#cfe3ff}
+  .kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#000;border:1px solid #333;border-bottom-width:3px;border-radius:6px;padding:0 6px}
+  .footer{padding:12px 14px;border-top:1px solid #232746;color:#9aa3d1;font-size:12px}
+  /* Modals */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,18,.6);z-index:50}
+  .modal.on{display:flex}
+  .modal .box{max-width:880px;width:92vw;max-height:82vh;overflow:auto;background:#131734;border:1px solid #2a2f53;border-radius:12px;color:#e9ecff}
+  .modal header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #2a2f53}
+  .modal .content{padding:12px 14px}
+  .closeX{border:1px solid #445;background:#1a1f3f}
+  /* Start screen */
+  #start{position:fixed;inset:0;background:linear-gradient(180deg,#10162c,#0b0e1a);display:flex;align-items:center;justify-content:center;z-index:60}
+  #start .panel{max-width:900px;width:92vw;background:#131734;border:1px solid #2a2f53;border-radius:14px;padding:18px}
+</style>
+</head>
+<body>
+  <!-- START -->
+  <div id="start">
+    <div class="panel">
+      <h2>The Immune Awakening</h2>
+      <p><b>Story:</b> You are the Immune Commander. A microbial breach has begun in the dermis. Coordinate cells, mark invaders, and neutralize the infection before it spreads.</p>
+      <div class="row" style="margin:10px 0">
+        <label>Difficulty:
+          <select id="diffSel">
+            <option value="easy">Easy (no variance, cautious AI)</option>
+            <option value="normal" selected>Normal (balanced)</option>
+            <option value="hard">Hard (+1 pathogen base dmg, aggressive AI)</option>
+          </select>
+        </label>
+        <button class="primary" id="btnBegin">Start Battle</button>
+      </div>
+      <div class="muted" style="font-size:12px">Uses a single <b>d6</b> only. No check requires more than 6.</div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div style="display:flex;align-items:center;gap:10px">
+      <h1>The Immune Awakening</h1>
+      <span class="tag">HTML5 • Single-file • Balanced AI + Feedback</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button id="helpBtn">❔ Help / Rules</button>
+      <button id="resetBtn" class="dangerBtn">⟲ Reset Match</button>
+      <span id="lastRoll" class="pill">d6: —</span>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <div class="container">
+    <section class="card">
+      <h2>Teams <span id="roundInfo" class="pill">Round 1 • Phase: Defense (Immune)</span></h2>
+      <div class="section teams">
+        <div class="team" id="immuneTeam">
+          <h3>Immune System (You)</h3>
+          <div class="list" id="immuneList"></div>
+        </div>
+        <div class="team" id="pathTeam">
+          <h3>Pathogens (AI)</h3>
+          <div class="list" id="pathList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls">
+      <h2>Actions <span class="muted">Roll with <span class="kbd">R</span> • Next with <span class="kbd">N</span></span></h2>
+      <div class="section">
+        <div class="row">
+          <label class="pill">Active Unit</label>
+          <select id="activeSelect"></select>
+          <label class="pill">Target</label>
+          <select id="targetSelect"></select>
+        </div>
+        <div class="row">
+          <button class="primary" id="attackBtn">⚔️ Attack</button>
+          <button id="specialBtn">✨ Special</button>
+          <button id="roleBtn">🧠 Role / Support</button>
+          <button id="rollBtn">🎲 Roll d6</button>
+        </div>
+        <div class="row">
+          <button id="applyTokenBtn">🏷️ Add Token</button>
+          <select id="tokenSelect">
+            <option>Marked</option>
+            <option>Frozen</option>
+            <option>Antibody</option>
+            <option>Boost</option>
+            <option>Cyst</option>
+          </select>
+          <button id="removeTokenBtn">♻️ Remove Token</button>
+        </div>
+        <div class="row">
+          <button id="endActionBtn">▶ Next Action</button>
+          <label class="pill"><input type="checkbox" id="autoEnemy" checked/> Auto enemy turns</label>
+        </div>
+      </div>
+      <div class="footer">
+        Dice: <b>single d6</b> only — no checks require more than 6.  Basics: Marked = +1 incoming dmg • Frozen = skip next action • Antibody = −1 dmg taken (consumed) • Boost = −1 dmg taken (consumed) • Cyst = invulnerable this round.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Battle Log</h2>
+      <div id="log" class="section log"></div>
+    </section>
+  </div>
+
+  <!-- HELP -->
+  <div id="helpModal" class="modal" aria-hidden="true">
+    <div class="box">
+      <header>
+        <strong>How to Play — Balanced Build</strong>
+        <button class="closeX" id="closeHelp">✖</button>
+      </header>
+      <div class="content">
+        <h3>What changed for balance</h3>
+        <ul>
+          <li>Smarter AI targeting & action choice.</li>
+          <li>Per-round limits: <b>Heal budget</b> & <b>Boost budget</b>.</li>
+          <li><b>Phago</b> HP 10; <b>Compla</b> bonus vs Marked is +1.</li>
+          <li>Slight damage variance (±1) on Normal/Hard. d6 is always single and capped at 6.</li>
+        </ul>
+        <h3>Short how-to</h3>
+        <ul>
+          <li>Defense phase: choose Active Unit → Target → Attack / Special / Role → <b>Next Action</b>.</li>
+          <li>Invasion phase: AI plays automatically (if Auto enemy turns is on).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEBRIEF (auto feedback) -->
+  <div id="debriefModal" class="modal" aria-hidden="true">
+    <div class="box">
+      <header>
+        <strong id="debriefTitle">Mission Debrief</strong>
+        <button class="closeX" id="closeDebrief">✖</button>
+      </header>
+      <div class="content" id="debriefContent"></div>
+    </div>
+  </div>
+
+<script>
+/* ============ Utils ============ */
+function $(q){ return document.querySelector(q); }
+function el(t, cls){ var n=document.createElement(t); if(cls) n.className=cls; return n; }
+function log(msg){ var d=el('div','entry'); d.innerHTML=msg; $('#log').prepend(d); }
+function rint(n){ return Math.floor(Math.random()*n); }
+function d6(){ return (rint(6)+1); }
+function setRoll(v){ $('#lastRoll').textContent='d6: '+v; }
+function openModal(id){ const m=document.getElementById(id); m.classList.add('on'); m.setAttribute('aria-hidden','false'); }
+function closeModal(id){ const m=document.getElementById(id); m.classList.remove('on'); m.setAttribute('aria-hidden','true'); }
+
+/* ============ Difficulty & Budgets ============ */
+let difficulty='normal';
+let healBudget=3, boostBudget=2; // per round, refresh on Defense phase start
+function applyDifficulty(){
+  if(difficulty==='easy'){ healBudget=4; boostBudget=3; }
+  if(difficulty==='normal'){ healBudget=3; boostBudget=2; }
+  if(difficulty==='hard'){ healBudget=2; boostBudget=1; }
+}
+
+/* ============ Metrics for Feedback ============ */
+let M=null; // metrics
+function resetMetrics(){
+  M = {
+    startedAt: new Date().toISOString(),
+    difficulty, roundsCompleted: 0,
+    turnsTotal: 0, specialsUsed: 0,
+    tokens: {Marked:0, Frozen:0, Antibody:0, Boost:0, Cyst:0},
+    heals: 0, healAmount: 0,
+    damageDealt: 0, damageTaken: 0,
+    survivors: [], victory: null
+  };
+}
+function downloadJSON(obj, name){
+  const blob = new Blob([JSON.stringify(obj,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
+}
+
+/* ============ Tokens ============ */
+function addToken(u, token, dur){ if(dur===undefined) dur=1;
+  var found=u.tokens.find(t=>t.type===token); if(found){ if(dur>found.duration) found.duration=dur; }
+  else u.tokens.push({type:token, duration:dur});
+  if(M && M.tokens[token]!==undefined) M.tokens[token] += 1;
+  render();
+}
+function hasToken(u, token){ return u.tokens.some(t=>t.type===token); }
+function consumeToken(u, token){ var i=u.tokens.findIndex(t=>t.type===token); if(i>=0){ u.tokens.splice(i,1); return true; } return false; }
+function tickTokens(u){
+  u.tokens.forEach(t=>{ if(['Marked','Frozen','Cyst','Boost','CD'].includes(t.type)) t.duration-=1; });
+  u.tokens = u.tokens.filter(t=>t.duration>0);
+}
+
+/* ============ Units & Data ============ */
+function unit(name, team, hp, base, role){ return {name, team, hpMax:hp, hp, base, role, alive:true, tokens:[], acted:false}; }
+
+const immuneBase = [
+  unit('Phago','Immune',10,2,'Brute'),
+  unit('Cytox','Immune',10,2,'Controller'),
+  unit('T-Helia','Immune',9,1,'Marker'),
+  unit('Bella','Immune',9,1,'Healer'),
+  unit('Abby','Immune',8,1,'Support'),
+  unit('Compla','Immune',11,2,'Striker'),
+  unit('Max','Immune',10,1,'Protector'),
+  unit('Dendra','Immune',8,1,'Leader'),
+];
+const pathBase = [
+  unit('Strepto','Pathogen',10,2,'Toxin'),
+  unit('Via','Pathogen',9,2,'Virus'),
+  unit('Proto','Pathogen',12,2,'Cystformer'),
+];
+
+let immune=[], pathogens=[], all=[];
+let round=1, phase='Defense';
+let roundHealLeft=healBudget, roundBoostLeft=boostBudget;
+
+/* ============ Init / Reset ============ */
+function resetState(){
+  immune = JSON.parse(JSON.stringify(immuneBase));
+  pathogens = JSON.parse(JSON.stringify(pathBase));
+  if(difficulty==='hard'){ pathogens.forEach(p=>p.base+=1); }
+  all = immune.concat(pathogens);
+  round=1; phase='Defense';
+  applyDifficulty(); roundHealLeft=healBudget; roundBoostLeft=boostBudget;
+  $('#log').innerHTML='';
+  resetMetrics();
+}
+function startBattle(){ resetState(); render(); log('Welcome! Defeat all Pathogens. Use Specials intentionally.'); }
+
+/* ============ Rendering ============ */
+function hpW(u){ return 'width:'+Math.max(0,Math.round(100*u.hp/u.hpMax))+'%'; }
+function renderCard(u){
+  const c=el('div','char'); c.id='card-'+u.name;
+  const top=el('div','row-top'); const nm=el('div','name'); nm.textContent = u.name+(u.acted?' •':''); top.appendChild(nm); c.appendChild(top);
+  const hp=el('div','hpbar'); const inr=el('div'); inr.style=hpW(u); hp.appendChild(inr); c.appendChild(hp);
+  const row=el('div','row mini'); row.textContent='HP '+u.hp+'/'+u.hpMax+' • Base '+u.base; c.appendChild(row);
+  const tags=el('div','row'); u.tokens.forEach(t=>{ const b=el('span','badge'); if(t.type==='Marked')b.classList.add('mark'); if(t.type==='Frozen')b.classList.add('frozen'); if(t.type==='Cyst')b.classList.add('cyst'); b.textContent=t.type+(t.duration?(' ('+t.duration+')'):''); tags.appendChild(b); });
+  if(!u.alive){ const d=el('span','badge danger'); d.textContent='Fainted'; tags.appendChild(d); c.style.opacity=.6; }
+  c.appendChild(tags); return c;
+}
+function render(){
+  const il=$('#immuneList'); il.innerHTML=''; immune.forEach(u=>il.appendChild(renderCard(u)));
+  const pl=$('#pathList'); pl.innerHTML=''; pathogens.forEach(u=>pl.appendChild(renderCard(u)));
+  const aSel=$('#activeSelect'); aSel.innerHTML='';
+  const avail=immune.filter(u=>u.alive && !u.acted && !hasToken(u,'Frozen')); (avail.length?avail:immune.filter(u=>u.alive))
+    .forEach(u=>{ const o=el('option'); o.value=u.name; o.textContent=u.name; aSel.appendChild(o); });
+  const tSel=$('#targetSelect'); tSel.innerHTML='';
+  pathogens.filter(u=>u.alive).forEach(u=>{ const o=el('option'); o.value=u.name; o.textContent=u.name; tSel.appendChild(o); });
+  $('#roundInfo').textContent='Round '+round+' • Phase: '+phase+' ('+(phase==='Defense'?'Immune':'Pathogen')+')';
+}
+
+/* ============ Combat Math ============ */
+function dmgVariance(){ if(difficulty==='easy') return 0; return [-1,0,1][rint(3)]; }
+function baseDamage(att, tgt){
+  let dmg = att.base + dmgVariance();
+  if(hasToken(tgt,'Marked')) dmg += 1;
+  if(att.name==='Phago' && immune.find(u=>u.name==='Abby'&&u.alive)) dmg += 1;
+  if(att.name==='Compla' && hasToken(tgt,'Marked')) dmg += 1; // toned down
+  if(hasToken(att,'Antibody')){ dmg += 1; consumeToken(att,'Antibody'); log('🧪 '+att.name+' consumed Antibody for +1 dmg.'); if(M) M.tokens.Antibody += 0; } // count when given, not consumed
+  return Math.max(0,dmg);
+}
+function takeDamage(tgt, amt){
+  if(hasToken(tgt,'Boost')){ amt=Math.max(0,amt-1); consumeToken(tgt,'Boost'); log('🛡️ '+tgt.name+'\'s Boost reduced dmg by 1.'); }
+  if(hasToken(tgt,'Cyst')){ log('🟣 '+tgt.name+' is in Cyst mode and ignores the damage!'); return; }
+  tgt.hp -= amt;
+  if(tgt.team==='Pathogen') { if(M) M.damageDealt += amt; }
+  else { if(M) M.damageTaken += amt; }
+  if(tgt.hp<=0){ tgt.hp=0; tgt.alive=false; log('💥 '+tgt.name+' is defeated!'); }
+}
+function getByName(n){ return all.find(u=>u.name===n); }
+
+/* ============ Actions ============ */
+function doAttack(att,tgt){ const d=baseDamage(att,tgt); takeDamage(tgt,d); log('⚔️ '+att.name+' hits '+tgt.name+' for '+d+'.'); if(M) M.turnsTotal++; render(); }
+function doRole(att){
+  if(att.team==='Immune'){
+    if(att.name==='Bella'){
+      if(roundHealLeft<=0){ log('🧠 Heal budget exhausted this round.'); }
+      else {
+        const ally=immune.filter(u=>u.alive).sort((a,b)=>a.hp-b.hp)[0]; if(ally){
+          const heal = Math.min(2, roundHealLeft, ally.hpMax-ally.hp);
+          ally.hp += heal; roundHealLeft -= heal;
+          if(M){ M.heals += 1; M.healAmount += heal; }
+          log('🧠 Bella heals '+ally.name+' for '+heal+' (heal budget left: '+roundHealLeft+').');
+        }
+      }
+    } else if(att.name==='Max'){
+      if(roundBoostLeft<=0){ log('🧠 Boost budget exhausted this round.'); }
+      else {
+        const picks=immune.filter(u=>u.alive && !hasToken(u,'Boost')).sort((a,b)=>a.hp-b.hp).slice(0,2);
+        picks.forEach(p=>{ if(roundBoostLeft>0){ addToken(p,'Boost',1); roundBoostLeft--; if(M) M.tokens.Boost += 1; }});
+        log('🧠 Max grants Boost to '+(picks.map(p=>p.name).join(', ')||'nobody')+' (boost budget left: '+roundBoostLeft+').');
+      }
+    } else { log('🧠 '+att.name+' performs a supportive action.'); }
+  } else { log('🧠 '+att.name+' bides time.'); }
+  if(M) M.turnsTotal++;
+  render();
+}
+function doSpecial(att,tgt){
+  if(M) { M.specialsUsed++; M.turnsTotal++; }
+  if(att.team==='Immune'){
+    switch(att.name){
+      case 'Phago': { let dmg=baseDamage(att,tgt)+(hasToken(tgt,'Marked')?1:0); let r=d6(); setRoll(r); if(r>=5)dmg+=1; takeDamage(tgt,dmg); log('✨ Phago ENGULF '+tgt.name+' for '+dmg+' (d6='+r+').'); break; }
+      case 'Cytox': { let r=d6(); if(immune.find(u=>u.name==='Dendra'&&u.alive)) r+=1; if(r>6) r=6; setRoll(r); let dmg=baseDamage(att,tgt)+(r>=5?2:1); if(r>=5){ addToken(tgt,'Frozen',1); if(M) M.tokens.Frozen += 1; } takeDamage(tgt,dmg); log('✨ Cytox BURST '+tgt.name+' for '+dmg+' (roll='+r+(r>=5?', Frozen':'' )+').'); break; }
+      case 'T-Helia': addToken(tgt,'Marked',2); if(M) M.tokens.Marked += 1; log('✨ T-Helia MARKS '+tgt.name+' (2).'); break;
+      case 'Bella': {
+        if(roundHealLeft<=0){ log('✨ Heal budget exhausted this round.'); break; }
+        const ally=immune.filter(u=>u.alive).sort((a,b)=>a.hp/a.hpMax-b.hp/b.hpMax)[0];
+        if(ally){ const heal=Math.min(3, roundHealLeft, ally.hpMax-ally.hp); ally.hp+=heal; roundHealLeft-=heal; if(M){ M.heals += 1; M.healAmount += heal; } log('✨ Bella HEALS '+ally.name+' for '+heal+' (heal budget left: '+roundHealLeft+').'); }
+        break;
+      }
+      case 'Abby': { const pref=immune.find(u=>u.name==='Phago'&&u.alive)||immune.find(u=>u.name==='Compla'&&u.alive)||immune.find(u=>u.alive); if(pref){ addToken(pref,'Antibody',1); if(M) M.tokens.Antibody += 1; log('✨ Abby grants ANTIBODY to '+pref.name+'.'); } break; }
+      case 'Compla': { const dmg=baseDamage(att,tgt)+(hasToken(tgt,'Marked')?1:0); takeDamage(tgt,dmg); log('✨ Compla COMPLEMENT '+tgt.name+' for '+dmg+'.'); break; }
+      case 'Max': { if(roundBoostLeft<=0){ log('✨ Boost budget exhausted this round.'); break; } const w=immune.filter(u=>u.alive && !hasToken(u,'Boost')).sort((a,b)=>a.hp-b.hp)[0]; if(w){ addToken(w,'Boost',1); roundBoostLeft--; if(M) M.tokens.Boost += 1; log('✨ Max SHIELDS '+w.name+' (Boost). (boost left: '+roundBoostLeft+')'); } break; }
+      case 'Dendra': addToken(tgt,'Marked',1); if(M) M.tokens.Marked += 1; log('✨ Dendra RALLY marks '+tgt.name+' (1).'); break;
+    }
+  } else {
+    switch(att.name){
+      case 'Strepto':
+        if(!hasToken(tgt,'Frozen')) { addToken(tgt,'Frozen',1); if(M) M.tokens.Frozen += 1; }
+        takeDamage(tgt, baseDamage(att,tgt));
+        log('☠️ Strepto TOXIN '+tgt.name+' (Frozen)'); break;
+      case 'Via':
+        if(!hasToken(tgt,'Marked') && Math.random()<0.6){ addToken(tgt,'Marked',1); if(M) M.tokens.Marked += 1; log('🦠 Via INFECT marks '+tgt.name+' (1).'); }
+        else { let dmg=baseDamage(att,tgt)+1; takeDamage(tgt,dmg); log('🦠 Via LYTIC STRIKE '+tgt.name+' for '+dmg+'.'); }
+        break;
+      case 'Proto':
+        if(!hasToken(att,'Cyst')) { addToken(att,'Cyst',1); if(M) M.tokens.Cyst += 1; }
+        log('🟣 Proto enters CYST MODE (invulnerable this round).'); break;
+    }
+  }
+  render();
+}
+
+/* ============ Turn Engine ============ */
+function aliveUnits(team){ return all.filter(u=>u.team===team && u.alive); }
+function opponentsOf(team){ return all.filter(u=>u.team!==team && u.alive); }
+
+function nextPhaseOrRound(){
+  if(phase==='Defense'){
+    phase='Invasion';
+    aliveUnits('Pathogen').forEach(u=>u.acted=false);
+  } else {
+    phase='Defense'; round+=1;
+    all.forEach(u=>{ tickTokens(u); u.acted=false; });
+    // refresh budgets at start of Defense each new round
+    applyDifficulty(); roundHealLeft=healBudget; roundBoostLeft=boostBudget;
+    M.roundsCompleted = round-1;
+  }
+  render(); checkEnd();
+}
+function endAction(att){
+  att.acted=true;
+  const remain = aliveUnits(att.team).filter(u=>!u.acted && !hasToken(u,'Frozen'));
+  if(remain.length===0) nextPhaseOrRound();
+  render();
+  if($('#autoEnemy').checked && phase==='Invasion') setTimeout(runEnemyPhase, 250);
+}
+
+/* ============ AI (Smarter) ============ */
+function dangerScore(u){ // higher = more dangerous to pathogens
+  let s=0;
+  if(u.name==='Compla') s+=3;
+  if(u.name==='T-Helia') s+=2;
+  if(u.name==='Abby') s+=2;
+  if(u.name==='Cytox') s+=2;
+  if(hasToken(u,'Antibody')) s+=1;
+  return s;
+}
+function pickTargetFor(att){
+  const foes = opponentsOf(att.team);
+  if(foes.length===0) return null;
+  function effHP(x){ return x.hp + (hasToken(x,'Boost')?1:0) - (hasToken(x,'Marked')?1:0); }
+  const viable = foes.filter(f=>!hasToken(f,'Cyst'));
+  viable.sort((a,b)=>{
+    const ds = dangerScore(b)-dangerScore(a);
+    if(ds!==0) return ds;
+    return effHP(a)-effHP(b);
+  });
+  return viable[0] || foes[0];
+}
+function enemyAction(u){
+  if(!u.alive){ u.acted=true; return; }
+  if(hasToken(u,'Frozen')){ log('🧊 '+u.name+' is frozen and misses the turn.'); u.acted=true; return; }
+
+  const tgt = pickTargetFor(u); if(!tgt){ u.acted=true; return; }
+
+  // Difficulty bias
+  let choice = Math.random();
+  if(difficulty==='easy') choice += .1;
+  if(difficulty==='hard') choice -= .1;
+
+  const targetHasBoost = hasToken(tgt,'Boost');
+
+  if(u.name==='Strepto' && !hasToken(tgt,'Frozen')) { doSpecial(u,tgt); endAction(u); return; }
+  if(u.name==='Proto' && !hasToken(u,'Cyst') && choice<0.6){ doSpecial(u,tgt); endAction(u); return; }
+  if(u.name==='Via' && !hasToken(tgt,'Marked') && choice<0.6){ doSpecial(u,tgt); endAction(u); return; }
+
+  if(targetHasBoost && choice<0.7){ doAttack(u,tgt); endAction(u); return; }
+
+  if(choice<0.35){ doSpecial(u,tgt); }
+  else if(choice<0.5){ doRole(u); }
+  else { doAttack(u,tgt); }
+  endAction(u);
+}
+function runEnemyPhase(){
+  if(phase!=='Invasion') return;
+  const next = aliveUnits('Pathogen').find(u=>!u.acted && !hasToken(u,'Frozen'));
+  if(!next){ nextPhaseOrRound(); return; }
+  setTimeout(()=>{ enemyAction(next); if(phase==='Invasion' && $('#autoEnemy').checked) setTimeout(runEnemyPhase, 320); }, 120);
+}
+
+/* ============ End, Feedback & Tips ============ */
+function checkEnd(){
+  const defAlive=immune.some(u=>u.alive);
+  const invAlive=pathogens.some(u=>u.alive);
+  if(!defAlive || !invAlive){
+    const victory = !invAlive && defAlive;
+    M.victory = victory;
+    M.roundsCompleted = (phase==='Defense') ? (round-1) : round;
+    M.survivors = immune.filter(u=>u.alive).map(u=>u.name);
+    showDebrief(M);
+  }
+}
+function pct(n,d){ return (d===0?0:Math.round((n/d)*100)); }
+function makeTips(M){
+  const tips=[];
+  if(M.victory){
+    if(M.roundsCompleted<=3) tips.push("Strong pacing. Consider explaining how early Marking accelerated kills.");
+    else if(M.roundsCompleted>=7) tips.push("Win took many rounds. Try marking earlier and focusing fire.");
+  } else {
+    tips.push("Defeat detected: prioritize disabling (Frozen) and removing Boost before big hits.");
+  }
+  const specialPct = pct(M.specialsUsed, M.turnsTotal);
+  if(specialPct<30) tips.push("Low Special usage. Specials create synergies—try to use them more often.");
+  else if(specialPct>60) tips.push("High Special usage—great! Balance with simple attacks to manage budgets.");
+  if(M.tokens.Marked<3) tips.push("Use Marked more. It adds +1 team damage and enables Compla.");
+  if(M.tokens.Boost<2 && M.healAmount<3) tips.push("Defensive tools underused. Try Max's Boost or Bella's heal to stabilize.");
+  if(M.damageTaken > M.damageDealt) tips.push("You took heavy damage. Consider freezing key threats (Cytox) or focusing fire.");
+  if(M.survivors.length<=3) tips.push("Few survivors: protect key pieces (T-Helia, Abby) earlier.");
+  if(tips.length===0) tips.push("Balanced play! Next challenge: win in fewer rounds or with all units alive.");
+  return tips;
+}
+function showDebrief(M){
+  const title = $('#debriefTitle'); title.textContent = M.victory? "Victory — Mission Debrief" : "Defeat — Mission Debrief";
+  const c = $('#debriefContent'); c.innerHTML = '';
+  const h = el('h3'); h.textContent = 'Summary'; c.appendChild(h);
+  const ul = el('ul');
+  const specialPct = pct(M.specialsUsed, M.turnsTotal);
+  ul.innerHTML = `
+    <li><b>Rounds completed:</b> ${M.roundsCompleted}</li>
+    <li><b>Immune survivors:</b> ${M.survivors.length? M.survivors.join(', ') : 'None'}</li>
+    <li><b>Specials used:</b> ${M.specialsUsed} (${specialPct}% of turns)</li>
+    <li><b>Damage dealt:</b> ${M.damageDealt} • <b>Damage taken:</b> ${M.damageTaken}</li>
+    <li><b>Tokens used:</b> Marked ${M.tokens.Marked}, Frozen ${M.tokens.Frozen}, Antibody ${M.tokens.Antibody}, Boost ${M.tokens.Boost}, Cyst ${M.tokens.Cyst}</li>`;
+  c.appendChild(ul);
+
+  const h2 = el('h3'); h2.textContent = 'Feedback'; c.appendChild(h2);
+  const tips = makeTips(M);
+  const tl = el('ul'); tips.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; tl.appendChild(li); }); c.appendChild(tl);
+
+  const hr = document.createElement('hr'); hr.style.borderColor='#2a2f53'; c.appendChild(hr);
+  const row = el('div','row');
+  const btnSave = el('button','primary'); btnSave.textContent='Download Summary (.json)';
+  btnSave.addEventListener('click',()=> downloadJSON(M,'immunobiology_debrief.json'));
+  const btnClose = el('button'); btnClose.textContent='Close';
+  btnClose.addEventListener('click',()=> closeModal('debriefModal'));
+  row.appendChild(btnSave); row.appendChild(btnClose);
+  c.appendChild(row);
+
+  openModal('debriefModal');
+}
+
+/* ============ UI Handlers ============ */
+$('#attackBtn').addEventListener('click',()=>{
+  const att=getByName($('#activeSelect').value), tgt=getByName($('#targetSelect').value);
+  if(!att||!tgt) return; if(att.team!=='Immune'||phase!=='Defense'){ log('It is not your action.'); return; }
+  if(!att.alive){ log(att.name+' cannot act.'); return; }
+  if(hasToken(att,'Frozen')){ log(att.name+' is Frozen and misses this action.'); consumeToken(att,'Frozen'); att.acted=true; render(); return; }
+  doAttack(att,tgt); endAction(att);
+});
+$('#specialBtn').addEventListener('click',()=>{
+  const att=getByName($('#activeSelect').value), tgt=getByName($('#targetSelect').value);
+  if(!att||!tgt) return; if(att.team!=='Immune'||phase!=='Defense'){ log('It is not your action.'); return; }
+  if(!att.alive){ log(att.name+' cannot act.'); return; }
+  if(hasToken(att,'Frozen')){ log(att.name+' is Frozen and misses this action.'); consumeToken(att,'Frozen'); att.acted=true; render(); return; }
+  doSpecial(att,tgt); endAction(att);
+});
+$('#roleBtn').addEventListener('click',()=>{
+  const att=getByName($('#activeSelect').value);
+  if(!att) return; if(att.team!=='Immune'||phase!=='Defense'){ log('It is not your action.'); return; }
+  if(!att.alive){ log(att.name+' cannot act.'); return; }
+  if(hasToken(att,'Frozen')){ log(att.name+' is Frozen and misses this action.'); consumeToken(att,'Frozen'); att.acted=true; render(); return; }
+  doRole(att); endAction(att);
+});
+$('#rollBtn').addEventListener('click',()=> setRoll(d6()));
+$('#applyTokenBtn').addEventListener('click',()=>{
+  const tgt=getByName($('#targetSelect').value), tok=$('#tokenSelect').value;
+  addToken(tgt, tok, tok==='Marked'?2:1); log('🏷️ Token '+tok+' applied to '+tgt.name+'.');
+});
+$('#removeTokenBtn').addEventListener('click',()=>{
+  const tgt=getByName($('#targetSelect').value), tok=$('#tokenSelect').value;
+  if(consumeToken(tgt,tok)) log('♻️ Token '+tok+' removed from '+tgt.name+'.'); render();
+});
+$('#endActionBtn').addEventListener('click',()=>{
+  const att=getByName($('#activeSelect').value);
+  if(att&&att.team==='Immune'&&phase==='Defense'){ endAction(att); }
+});
+$('#resetBtn').addEventListener('click',()=> startBattle());
+
+/* Help */
+$('#helpBtn').addEventListener('click',()=> openModal('helpModal'));
+$('#closeHelp').addEventListener('click',()=> closeModal('helpModal'));
+$('#helpModal').addEventListener('click',e=>{ if(e.target.id==='helpModal') closeModal('helpModal'); });
+
+/* Start */
+function closeStart(){ $('#start').style.display='none'; }
+$('#btnBegin').addEventListener('click',()=>{ difficulty=$('#diffSel').value; closeStart(); startBattle(); });
+
+/* Preload UI under start overlay */
+applyDifficulty(); resetState(); render();
+</script>
+</body>
+</html>
